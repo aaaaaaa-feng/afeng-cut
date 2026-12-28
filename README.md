@@ -1,22 +1,36 @@
 # Afeng Cut
 
-**一段口播，先剪一小段看方向。说出哪里要改，下一版保留原声和字幕。**
+**把一段 16:9 口播剪成样片。想把某句话改成全屏？告诉 Agent，原声和字幕保持不变。**
 
-Afeng Cut 是为 16:9 真人讲解设计的本地剪辑工具。给它一段口播、一份字幕和手头的演示画面，可以得到可修改的分镜、成片和离线审阅页。第一次试用不需要自己的素材。
+Afeng Cut 用本机素材制作横版讲解视频，支持动态圆窗、录屏、双语字幕和同帧对照。你可以用自然语言提修改意见，也可以直接编辑 JSON 分镜。
+
+## 先看效果
+
+把下面这段复制给能访问本地文件和终端的 Agent。第一次体验只用项目自带的动画。
+
+```text
+请使用 https://github.com/aaaaaaa-feng/afeng-cut ，按根目录 AGENTS.md 的首次体验步骤运行。
+用内置示例剪出初版，再把第 245 帧所在的镜头改成全屏。保留原声和字幕，给我同帧对照页。
+```
+
+打开对照页，按 **1** 看分栏，按 **2** 看全屏。演示长 22 秒，带中英字幕，音轨静音。
+
+[Agent 操作说明](AGENTS.md) · [剪辑 Skill](skills/afeng-cut/SKILL.md) · [扩展动画](CONTRIBUTING.md)
 
 ![22 秒演示里的六个镜头，包含全屏、圆窗、左右分栏和示意动画](docs/showcase.jpg)
 
-## 从这里开始
+## 自己用命令行运行
 
 用 Python 3.9 或更高版本，准备可从命令行运行的 FFmpeg 和 FFprobe。FFmpeg 需要支持 `libx264`、`aac`、`ebur128` 和 `-fps_mode`。使用本机中文字体，建议安装 Noto Sans CJK。可用 `AFENG_FONT` 指定本地字体文件，字体集合的序号由 `AFENG_FONT_INDEX` 指定。
 
-在解压后的源码根目录运行以下命令。示例使用 macOS 或 Linux 的 shell。首次安装会按需获取 Python 依赖，装好后剪辑和审阅可离线完成。
+在源码根目录运行以下命令。示例使用 macOS 或 Linux 的 shell。首次安装会按需获取 Python 依赖，装好后剪辑和审阅可离线完成。
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
 afeng-cut doctor
+mkdir -p "$HOME/AfengCut-demo" && cd "$HOME/AfengCut-demo"
 afeng-cut demo --out demo-v01 --size 720
 ```
 
@@ -34,7 +48,11 @@ afeng-cut compare demo-v01/review demo-v02/review --at 245f --out compare.html
 
 ## 换成你的素材
 
-将工作目录切换到你自己的素材文件夹。下面的命令取原片第 12 秒到第 42 秒，收紧长停顿，依次使用授权录屏和图片。
+将口播、原片时码的字幕和授权录屏放在自己的工作目录。可以像下面这样告诉已接入 Skill 的 Agent 你想怎么剪。
+
+> 用这段口播的第 12 到 42 秒做暖白横版样片。讲操作时放录屏，左下角保留我的动态圆窗。最后一句切回全屏。原声和双语字幕保留，先给我审阅页。
+
+手动操作时，将工作目录切换到素材文件夹。下面的命令收紧长停顿，依次使用录屏和图片，生成一版可修改的初剪。
 
 ```sh
 afeng-cut draft host.mp4 --range 00:12 00:42 --srt source.srt \
@@ -50,11 +68,11 @@ afeng-cut draft host.mp4 --range 00:12 00:42 --srt source.srt \
 
 ## 它怎么跟着你改
 
-| 设计方向 | v0.1 可以做的事 |
+| 你想做什么 | v0.1 可以做的事 |
 | --- | --- |
-| C · 私人剪辑导演 | 在支持 Skill 的助手里用自然语言调整镜头。将审阅意见定位到具体帧，确认后把可移植的构图和节奏另存为本机风格。 |
-| B · 画面组件库 | 组合全屏真人、圆窗、分栏、内嵌演示、全幅辅助画面。支持暖白、午夜蓝、自定义配色和 Python 面板。 |
-| A · 一句话初剪 | 用一次 `draft` 收停顿、对字幕、生成分镜和审阅包。能从同一份工程继续修订。 |
+| 按你的偏好修改 | 在支持 Skill 的助手里用自然语言调整镜头。将审阅意见定位到具体帧，确认后把可移植的构图和节奏另存为本机风格。 |
+| 组合不同画面 | 组合全屏真人、圆窗、分栏、内嵌演示、全幅辅助画面。支持暖白、午夜蓝、自定义配色和 Python 面板。 |
+| 一句话初剪 | 用一次 `draft` 收停顿、对字幕、生成分镜和审阅包。能从同一份工程继续修订。 |
 
 [Skill 入口](skills/afeng-cut/SKILL.md)随源码提供。把完整的 `skills/afeng-cut` 目录作为当前助手的本地技能加载，或将它链接到该助手的技能目录。保留完整源码时，入口脚本会找到同仓库的引擎。单独复制技能时，先在调用脚本的 Python 环境安装引擎。只需要命令行时，安装本地 wheel 即可。
 
@@ -63,8 +81,8 @@ afeng-cut draft host.mp4 --range 00:12 00:42 --srt source.srt \
 ## 确认后一键复用
 
 ```sh
-afeng-cut profile demo-v02/project.json
-afeng-cut profile demo-v02/project.json --out private/look-v01.json --confirmed
+afeng-cut profile sample-v01/project.json
+afeng-cut profile sample-v01/project.json --out private/look-v01.json --confirmed
 afeng-cut draft host.mp4 --srt source.srt --profile private/look-v01.json --out cut-v01
 ```
 
