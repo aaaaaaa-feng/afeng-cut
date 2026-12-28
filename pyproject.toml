@@ -17,10 +17,13 @@ authors = [{name = "Afeng Cut contributors"}]
 afeng-cut = "afeng_cut.cli:main"
 
 [tool.setuptools]
-packages = ["afeng_cut"]
+packages = ["afeng_cut", "afeng_cut.presets", "afeng_cut.showcase"]
+include-package-data = false
 
 [tool.setuptools.package-data]
-afeng_cut = ["presets/*.json", "showcase/*.json", "showcase/*.srt", "review.html", "compare.html"]
+afeng_cut = ["review.html", "compare.html"]
+"afeng_cut.presets" = ["*.json"]
+"afeng_cut.showcase" = ["*.json", "*.srt"]
 
 [tool.ruff]
 target-version = "py39"
