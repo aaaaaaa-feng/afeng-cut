@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "afeng-cut"
+version = "0.1.0"
+description = "Local-first, scriptable 16:9 talking-head edits with bilingual captions and animated panels"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["Pillow>=10.3,<14"]
+license = "MIT"
+license-files = ["LICENSE", "licenses/*.txt", "NOTICE.md"]
+authors = [{name = "Afeng Cut contributors"}]
+
+[project.scripts]
+afeng-cut = "afeng_cut.cli:main"
+
+[tool.setuptools]
+packages = ["afeng_cut"]
+
+[tool.setuptools.package-data]
+afeng_cut = ["presets/*.json", "showcase/*.json", "showcase/*.srt", "review.html", "compare.html"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100

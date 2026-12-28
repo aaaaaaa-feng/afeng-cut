@@ -1,0 +1,15 @@
+{
+  "name": "G1 · 暖白",
+  "paper": "#F8F6F0",
+  "pattern": "#E8E4DA",
+  "surface": "#FFFFFF",
+  "ink": "#182332",
+  "muted": "#526176",
+  "accent": "#1758AA",
+  "tint": "#E8F2FF",
+  "success": "#08775E",
+  "line": "#DDE5EF",
+  "glow": "#FFCD56",
+  "angle": 30,
+  "speed": 13.9
+}

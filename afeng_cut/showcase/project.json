@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "title": "Afeng Cut · 一句话怎么剪",
+  "brand": "AFENG CUT",
+  "theme": "ivory",
+  "source": "@studio",
+  "focus": [0.425, 0.406],
+  "cuts": [[0, 6], [7.5, 15.5], [18, 26]],
+  "srt": "demo.srt",
+  "srt_basis": "output",
+  "shots": [
+    {"at": 0, "title": "先让人出场", "layout": "full"},
+    {"at": 2.6, "title": "一句话的重点", "layout": "circle", "transition": 0.6,
+     "panel": {"kind":"quote","kicker":"口播剪辑","title":"想说的话，留给你。","accent":"多余的等待，剪掉。"}},
+    {"at": 6, "title": "剪短停顿", "layout": "split", "transition": 0.5,
+     "panel": {"kind":"timeline","title":"保留自然的气口","first":"上半句","middle":"长停顿","last":"下半句","result":"开口和收尾都留一点余地"}},
+    {"at": 10, "title": "相同的词，两种含义", "layout": "broll",
+     "panel": {"kind":"compare","title":"同样是停一下","left":"想不起下个词","left_note":"可以收紧","right":"等观众想一想","right_note":"值得保留"}},
+    {"at": 14, "title": "说出你的修改意见", "layout": "circle",
+     "panel": {"kind":"steps","title":"只改你指出的地方","items":["圈定刚才那句话","把圆窗换成全屏","保留原声和字幕"]}},
+    {"at": 18.4, "title": "把镜头还给你", "layout": "full", "transition": 0.7}
+  ]
+}

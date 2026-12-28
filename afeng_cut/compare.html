@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:; base-uri 'none'">
+<title>同段对照 · Afeng Cut</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif;background:#f8f7f2;color:#162338}
+main{width:min(94vw,1420px);margin:clamp(18px,3vh,44px) auto 30px}
+header,.line,.bar,footer,.switch{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer,.line{justify-content:space-between}header{margin-bottom:20px}
+#brand{color:#1858a1;font:700 13px/1.6 system-ui;letter-spacing:.1em;display:flex;gap:9px;align-items:center}
+svg{width:23px}h1,h2,p{margin:0}h1{font-size:clamp(20px,2vw,31px);line-height:1.38;margin-top:7px;font-weight:670;overflow-wrap:anywhere}
+h2{font-size:17px}button{appearance:none;font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:hover,a{color:#105ea8}a{text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #367fcf;outline-offset:3px}
+.switch{gap:5px;padding:5px;border-radius:11px;border:1px solid #cdd6dd;background:white}
+.switch button{padding:8px 18px;border-radius:7px;font-weight:600}
+.switch button[aria-pressed=true],#play{background:#165da6;color:white}
+section{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,21vw,306px);gap:clamp(20px,2.4vw,39px)}
+article{min-width:0}
+video{width:100%;aspect-ratio:16/9;display:block;object-fit:contain;border-radius:12px;background:#111c30;cursor:pointer;box-shadow:0 5px 24px #13274513}
+.bar{margin-top:14px}#play{border-radius:8px;padding:7px 19px}#seek{flex:1;min-width:40px;accent-color:#145fa6;margin:0;cursor:pointer}
+time,small{font:13px ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+aside .line{margin:4px 0 13px}aside small,footer,p{color:#526173}footer,p{font-size:13px}
+nav{max-height:min(53vh,648px);overflow:auto;border-top:1px solid #ccd5db}
+nav button{display:grid;width:100%;text-align:left;gap:12px;align-items:baseline;grid-template-columns:43px 1fr;border-bottom:1px solid #d7dfdf;padding:13px;line-height:1.36}
+nav span{display:block;overflow-wrap:anywhere}
+nav b{font-weight:550}nav small{display:block;font-family:inherit;font-size:13px;line-height:1.45;margin-top:4px}
+nav [aria-current=true]{background:#e7f0fb;color:#155999;box-shadow:inset 3px 0 #1965b3}
+nav [data-change=yes] small{color:#007258;font-weight:bold}
+aside p{margin-top:15px}footer{border-top:1px solid #d7dedf;margin-top:20px;padding:15px 0}#issue{color:#922d16}
+@media(max-width:900px){section{grid-template-columns:100%}nav{max-height:320px}}
+@media(max-width:600px){.switch{width:100%}.switch button{flex:1;padding:8px 0;font-size:14px}header{gap:11px;margin-bottom:11px}.bar{gap:12px}#seek{order:-1;flex-basis:100%}#stamp{margin-left:auto}footer{gap:10px}#play{padding:6px 14px}}
+</style>
+<main>
+<header>
+<div><div id="brand"><svg viewBox="0 0 24 21" aria-hidden="true"><path fill="#125fae" d="M0 19 10 2h6L6 19Z"/><path fill="#14a087" d="m9 19 7-12 8 12h-6l-2-3-2 3Z"/></svg>AFENG CUT　/　同段对照</div><h1></h1></div>
+<div class="switch" aria-label="同一时间切换版本"><button id="before">A　初版</button><button id="after">B　修改后</button></div>
+</header>
+<section>
+<article>
+<video playsinline preload="metadata" aria-label="两版同帧预览" controls></video>
+<div class="bar"><button id="play">播放</button><button id="previous" aria-label="上一帧">−1 帧</button><button id="next" aria-label="下一帧">+1 帧</button>
+<input type="range" step="1" min="0" id="seek" aria-label="定位到帧"><time id="stamp"></time></div>
+<p id="issue" role="status"></p>
+</article>
+<aside>
+<div class="line"><h2>对照位置</h2><small id="summary"></small></div>
+<nav aria-label="按镜头跳转"></nav>
+<p>绿色标出构图改变的段落。按 1 或 2 切到同一帧，用左右方向键逐帧查看。</p>
+</aside>
+</section>
+<footer><span id="checked"></span><div class="line"><a id="reviewA">审阅初版 ↗</a><a id="reviewB">审阅修改版 ↗</a></div></footer>
+</main>
+<script>
+"use strict";
+const data=/*AFENG_VERSIONS*/;
+const $=q=>document.querySelector(q), film=$("video"), seek=$("#seek"), variants=[$("#before"),$("#after")];
+const names={full:"全屏",split:"分栏",circle:"圆窗",wide:"全幅演示",broll:"内嵌演示",outro:"片尾"};
+const clamp=n=>Math.max(0,Math.min(data.frames-1,n)), two=n=>String(n).padStart(2,"0");
+const code=n=>two(Math.floor(n/(data.fps*60)))+":"+two(Math.floor(n/data.fps)%60);
+let active=-1, position=data.start, busy=false, resume=false;
+$("h1").textContent=data.title;
+$("#summary").textContent=data.rows.filter(r=>r.changed).length+" 段构图变化";
+$("#checked").textContent="已核对剪点与音轨"+(data.captions?"　·　"+data.captions+" 条字幕一致":"")+(data.studio?"　·　主画面无原声":"");
+$("#reviewA").href=data.folders[0]+"/review.html";$("#reviewB").href=data.folders[1]+"/review.html";
+film.controls=false;seek.max=data.frames-1;
+const buttons=data.rows.map(row=>{
+ const b=document.createElement("button"),t=document.createElement("time"),m=document.createElement("span"),title=document.createElement("b"),detail=document.createElement("small");
+ b.dataset.change=row.changed?"yes":"no";t.textContent=code(row.at);title.textContent=row.title;
+ detail.textContent=names[row.a]+(row.changed?" → "+names[row.b]:"");
+ m.append(title,detail);b.append(t,m);b.onclick=()=>jump(row.at);$("nav").append(b);return b;
+});
+function paint(){
+ if(!busy)position=clamp(Math.floor(film.currentTime*data.fps+.0001));
+ const i=data.rows.findIndex(r=>r.at<=position&&position<r.stop),cur=data.rows[i];
+ buttons.forEach((el,k)=>el.setAttribute("aria-current",String(k===i)));
+ variants.forEach((el,k)=>{el.setAttribute("aria-pressed",String(k===active));el.textContent=(k?"B　修改后 · ":"A　初版 · ")+names[k?cur.b:cur.a]});
+ $("#stamp").textContent=code(position)+":"+two(position%data.fps)+"　"+position+" f";
+ seek.value=position;$("#play").textContent=(busy?resume:!film.paused)?"暂停":"播放";
+}
+function play(){film.play().catch(()=>{$("#issue").textContent="请点击播放继续。";paint()})}
+function restore(){
+ if(film.readyState===0)return;
+ film.currentTime=(position+.05)/data.fps;
+}
+function switchTo(k){
+ if(active===k)return;
+ if(!busy){position=film.ended?0:clamp(Math.floor(film.currentTime*data.fps+.0001));resume=!film.paused}
+ active=k;busy=true;film.pause();$("#issue").textContent="";
+ film.src=data.folders[k]+"/movie.mp4";paint();
+}
+function jump(n){busy=true;resume=false;film.pause();position=clamp(n);paint();restore()}
+function toggle(){if(busy){resume=!resume;paint()}else if(film.paused)play();else film.pause()}
+variants.forEach((button,i)=>button.onclick=()=>switchTo(i));
+$("#play").onclick=toggle;film.onclick=toggle;seek.oninput=()=>jump(+seek.value);
+$("#previous").onclick=()=>jump(position-1);$("#next").onclick=()=>jump(position+1);
+film.onloadedmetadata=restore;
+film.onseeked=()=>{
+ if(film.seeking||Math.abs(film.currentTime*data.fps-position)>.97)return;
+ busy=false;const shouldPlay=resume;resume=false;paint();if(shouldPlay)play()
+};
+film.onerror=()=>{$("#issue").textContent="未能读取视频。请把两个版本和对照页按原有相对位置存放。"};
+["play","pause","timeupdate","ended"].forEach(ev=>film.addEventListener(ev,paint));
+document.onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==="1"||e.key==="2"){switchTo(Number(e.key)-1);return}
+ if(e.code==="Space"){e.preventDefault();toggle()}
+ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();jump(position+(e.key==="ArrowRight"?1:-1))}
+};
+busy=true;switchTo(0);
+</script>
+</html>

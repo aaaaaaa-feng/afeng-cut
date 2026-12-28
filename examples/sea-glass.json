@@ -1,0 +1,15 @@
+{
+  "name": "海盐绿",
+  "paper": "#EEF5F2",
+  "pattern": "#D8E9E3",
+  "surface": "#FCFFFD",
+  "ink": "#123D3C",
+  "muted": "#395C5D",
+  "accent": "#006959",
+  "tint": "#D2EEE4",
+  "success": "#235798",
+  "line": "#CEE6DE",
+  "glow": "#92F8CB",
+  "angle": 24,
+  "speed": 11.5
+}

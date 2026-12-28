@@ -1,0 +1,15 @@
+{
+  "name": "午夜蓝",
+  "paper": "#101929",
+  "pattern": "#192740",
+  "surface": "#192943",
+  "ink": "#F6F9FF",
+  "muted": "#B2C4DD",
+  "accent": "#8BC4FF",
+  "tint": "#263E5F",
+  "success": "#73E6C3",
+  "line": "#344B68",
+  "glow": "#FFCD56",
+  "angle": 30,
+  "speed": 13.9
+}

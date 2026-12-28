@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "source": "@studio",
+  "title": "语气和节奏",
+  "brand": "STUDIO",
+  "theme": "sea-glass.json",
+  "cuts": [[0, 4]],
+  "shots": [
+    {
+      "at": 0,
+      "layout": "circle",
+      "title": "停半拍",
+      "panel": {
+        "kind": "breath",
+        "title": "一口气说完，还是停一停？",
+        "caption": "停半拍，给下一句话留出位置。"
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Afeng Cut · 阿峰剪辑"
+  short_description: "用可复用分镜和暖白风格剪横版口播，导出双语字幕和本地审阅片"
+  default_prompt: "用 $afeng-cut 按暖白圆窗风格剪一段横版样片，保留原声和双语字幕。"
